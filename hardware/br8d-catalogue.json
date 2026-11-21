@@ -32,7 +32,29 @@
                   "easyeda_footprint": null
                 },
                 "size": null,
-                "lcsc_parts": [],
+                                "lcsc_parts": [
+                                  {
+                                    "lcsc": "C431535",
+                                    "mpn": "PJ-320D",
+                                    "manufacturer": "SHOU HAN",
+                                    "package": "SMD",
+                                    "description": "3.5mm Headphone Jack 0.5A 30V Surface Mount"
+                                  },
+                                  {
+                                    "lcsc": "C668609",
+                                    "mpn": "PJ-393 8PJ",
+                                    "manufacturer": "SHOU HAN",
+                                    "package": "SMD",
+                                    "description": "3.5mm Headphone Jack 0.5A 30V Surface Mount"
+                                  },
+                                  {
+                                    "lcsc": "C5240690",
+                                    "mpn": "PJ-325C5-R",
+                                    "manufacturer": "XKB Connection",
+                                    "package": "Through Hole",
+                                    "description": "3.5mm Headphone Jack Tin Through Hole Audio Connectors"
+                                  }
+                                ],
                 "design_notes": []
               },
               "modules": [
@@ -504,7 +526,22 @@
                   "easyeda_footprint": null
                 },
                 "size": null,
-                "lcsc_parts": [],
+                "lcsc_parts": [
+                  {
+                    "lcsc": "C368502",
+                    "mpn": "NMJ6HCD2",
+                    "manufacturer": "Neutrik",
+                    "package": "Through Hole",
+                    "description": "Through Hole Audio Connectors"
+                  },
+                  {
+                    "lcsc": "C309274",
+                    "mpn": "PJ-609",
+                    "manufacturer": "HOOYA",
+                    "package": "Through Hole",
+                    "description": "6.35mm Headphone Jack 1A 50V Through Hole"
+                  }
+                ],
                 "design_notes": []
               },
               "modules": [
@@ -677,7 +714,22 @@
                   "easyeda_footprint": null
                 },
                 "size": null,
-                "lcsc_parts": [],
+                "lcsc_parts": [
+                  {
+                    "lcsc": "C18080",
+                    "mpn": "AV-5",
+                    "manufacturer": "BOOMELE",
+                    "package": "Through Hole",
+                    "description": "RCA Jack Through Hole Audio Connectors"
+                  },
+                  {
+                    "lcsc": "C55072365",
+                    "mpn": "CAX-AV-313-YWR-PHP",
+                    "manufacturer": "CAX",
+                    "package": "Through Hole",
+                    "description": "Through Hole Audio Connectors"
+                  }
+                ],
                 "design_notes": []
               },
               "modules": [
@@ -850,7 +902,15 @@
                   "easyeda_footprint": null
                 },
                 "size": "2u",
-                "lcsc_parts": [],
+                "lcsc_parts": [
+                  {
+                    "lcsc": "C18080",
+                    "mpn": "AV-5",
+                    "manufacturer": "BOOMELE",
+                    "package": "Through Hole",
+                    "description": "RCA Jack Through Hole Audio Connectors"
+                  }
+                ],
                 "design_notes": []
               },
               "modules": [
@@ -899,12 +959,20 @@
                 "status": "proposed",
                 "connector": {
                   "description": "XLR 3-pin (female or male per module)",
-                  "lcsc_part": null,
+                  "lcsc_part": "C368458",
                   "easyeda_symbol": null,
                   "easyeda_footprint": null
                 },
                 "size": "1u",
-                "lcsc_parts": [],
+                "lcsc_parts": [
+                  {
+                    "lcsc": "C368458",
+                    "mpn": "NCJ6FA-H",
+                    "manufacturer": "Neutrik",
+                    "package": "Through Hole",
+                    "description": "Combo Through Hole Audio Connectors"
+                  }
+                ],
                 "design_notes": []
               },
               "modules": [
@@ -2421,12 +2489,20 @@
                 "status": "proposed",
                 "connector": {
                   "description": "RJ45 (Ethernet)",
-                  "lcsc_part": null,
+                  "lcsc_part": "C386758",
                   "easyeda_symbol": null,
                   "easyeda_footprint": null
                 },
                 "size": "1u",
-                "lcsc_parts": [],
+                "lcsc_parts": [
+                  {
+                    "lcsc": "C386758",
+                    "mpn": "R-RJ45R10P-B000",
+                    "manufacturer": "Ckmtw",
+                    "package": "Through Hole,Right Angle",
+                    "description": "Jack Modular Connector RJ45 Through Hole, Right Angle Shielded"
+                  }
+                ],
                 "design_notes": []
               },
               "modules": [
@@ -3227,12 +3303,21 @@
                 "status": "proposed",
                 "connector": {
                   "description": "DC 5.5 mm barrel jack",
-                  "lcsc_part": null,
+                  "lcsc_part": "C720557",
                   "easyeda_symbol": null,
                   "easyeda_footprint": null
                 },
                 "size": "1u",
-                "lcsc_parts": [],
+                "lcsc_parts": [
+                  {
+                    "lcsc": "C720557",
+                    "mpn": "DC-005-A200",
+                    "manufacturer": "XUNPU",
+                    "package": "Through Hole",
+                    "description": "Power Barrel Connector Jack 2mm ID 6.4mm OD Through Hole, Right Angle",
+                    "note": "BOM part is 2.0 mm ID; this module is 5521 (2.1 mm). Confirm the plug fit before ordering."
+                  }
+                ],
                 "design_notes": []
               },
               "modules": [
