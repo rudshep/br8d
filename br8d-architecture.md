@@ -41,12 +41,17 @@ It does not specify the protocol. Two ends that share a br8d port negotiate prot
 
 | Pair | Name | Slot # | Conductors | Convention |
 |---|---|---|---|---|
-| 1 | **A** | 1 | A+, A- | Data. Differential, or TX/RX for single-ended serial. Low power |
-| 2 | **B** | 2 | B+, B- | Data. Differential, or TX/RX for single-ended serial. Low power |
-| 3 | **C** | 3 | C+, C- | Control channel. Can be the second rail for high-voltage power when joined with V |
-| 4 | **V** | 4 | V+, V- | Power. 5V by default, polarity-blind, 60V-tolerant |
+| 1 | **V** | 1 | V+, V- | Power. 5V by default, polarity-blind, 60V-tolerant |
+| 2 | **C** | 2 | C+, C- | Control channel. Can be the second rail for high-voltage power when joined with V |
+| 3 | **B** | 3 | B+, B- | Data. Differential, or TX/RX for single-ended serial. Low power |
+| 4 | **A** | 4 | A+, A- | Data. Differential, or TX/RX for single-ended serial. Low power |
 
 A **slot** is a position on the connector. A pair is identified by its slot, not by what is in it. A cable may put the wrong thing in a slot (a V pair in the A slot, say). The gatekeeper must stay safe when that happens.
+
+For suitable single-ended serial interfaces, C+ is transmit from the external
+module towards the br8d header, and C- is receive in the opposite direction.
+Differential buses such as RS-485 keep their two bus conductors together; they
+need a transceiver to convert to separate transmit and receive signals.
 
 ### 1.3 Naming grammar
 
@@ -124,7 +129,7 @@ The design constraint is a **race budget**. The trip path (comparator, gate driv
 
 ### 2.1 Structure (`STR`)
 
-- **STR-1.** A br8d port consists of up to 8 conductors arranged as up to 4 pairs, named A (1), B (2), C (3) and V (4). Each pair has a + and a - conductor.
+- **STR-1.** A br8d port consists of up to 8 conductors arranged as up to 4 pairs, named V (1), C (2), B (3) and A (4). Each pair has a + and a - conductor.
 - **STR-2.** A port MUST implement at least 1 pair and MAY implement up to 4. The profile of a port is the set of pairs it implements.
 - **STR-3.** In a 1-pair profile the pair is either A (data, node self-powered) or V (power only). A 1-pair A profile has no common reference conductor, so single-ended signalling is not possible. Use differential signalling.
 - **STR-4.** Any pair MAY carry any signal. The conventions in Section 1.2 are defaults, not requirements.
@@ -139,7 +144,7 @@ The design constraint is a **race budget**. The trip path (comparator, gate driv
 - **ENV-4.** Voltage ratings for AC are peak values. 60V peak is about 42V RMS.
 - **ENV-5.** V- is *not* ground when the supply is AC. A node MUST NOT assume that V- is ground unless the supply is DC. Single-ended signals referenced to V- are valid only on DC supplies.
 - **ENV-6. Parts rating.** A node that accepts more than 24V on V SHOULD use parts rated for 100V, because hot-plug ringing can reach nearly twice the supply voltage.
-- **ENV-7. Shield and ground.** [OPEN] Shield, chassis and ground bonding rules for shielded cable (`br8doshield`) are undecided. The working assumption is that the shield is a separate, unswitched conductor that is never used for signalling and is bonded at most at one end.
+- **ENV-7. Shield and ground.** [OPEN] Shield, chassis and ground bonding rules for shielded cable (`br8doshield`) are undecided. The working assumption is that the shield is a separate, unswitched conductor that is never used for signalling and is bonded at most at one end. The proposed audio XLR breakout is an exception: XLR pin 1 connects directly to V-, sharing that conductor with any V return. This can create ground loops; V- is not ground with an AC supply (`ENV-5`). Phantom power can place 48V on both signal conductors relative to V-. The breakout provides no phantom-power circuitry or protection.
 
 ### 2.3 Emit rule (`EMIT`)
 
@@ -182,7 +187,7 @@ The design constraint is a **race budget**. The trip path (comparator, gate driv
 - **PWR-4. Provider rule.** A provider MUST NOT energise V until it has recognised a signature (`EMIT-1`, `EMIT-4`), except in forced mode (`EMIT-5`). The first grant on V is 5V with a current limit, ramped, and monitored. Initial limit: 100mA, then up to 500mA **[PROVISIONAL]** after the node has come up.
 - **PWR-5. Sag and loss.** If V sags, current limit is hit for longer than a debounce, or the signature disappears, the provider switches V off and returns to DEFEND.
 - **PWR-6. UVLO.** A node's regulator MUST NOT start below about 7V on the rectified rail **if it also accepts high-voltage input**. A 5V-only node MUST run from about 4V. Below its start threshold, the front end MUST draw only microamps so it stays invisible to a 1V probe.
-- **PWR-7. High-voltage mode.** C and V MAY be joined to carry up to 48V (passive PoE). In joined mode the two conductors of C are tied together as one rail, and the two conductors of V as the other. A node using joined mode MUST declare it, and while C is carrying power it cannot carry control unless the node implements true PoE (isolation or bias-tee).
+- **PWR-7. High-voltage mode.** C and V MAY be joined to carry up to 48V where the connector profile permits it. In joined mode the two conductors of C are tied together as one rail, and the two conductors of V as the other. A node using joined mode MUST declare it, and while C is carrying power it cannot carry control unless the node implements true PoE (isolation or bias-tee). This joined mode MUST NOT be used with the RJ45 profile in Section 6.1.
 - **PWR-8. Wake rail.** A node MAY harvest a small current from any pair that reads steady DC above about 4.5V, to wake its MCU. The wake current MUST be small and limited: **2mA [OPEN]** (10mA was proposed, but it would load foreign sources, and limiting 10mA at 60V needs an active limiter). Real power comes only from V (or joined C+V).
 - **PWR-9. Foreign PoE.** 802.3af/at/bt switches will not power a node that has no 25kΩ PD signature. That is intended, and the node stays dead and safe. A node MAY implement a PD signature at level 2 and above.
 - **PWR-10. Tie-break.** [OPEN] When two providers meet (hub to hub), they need a tie-break so that both don't try to drive V. Two providers that each probe a port first, and see no signature, do not drive V.
@@ -282,25 +287,25 @@ All profiles assume a **straight-through** cable (pin n to pin n). Crossover cab
 
 | Pair | + | - | Notes |
 |---|---|---|---|
-| A | 1 | 2 | The 10/100BASE-TX "TX" pair |
-| B | 3 | 6 | The 10/100BASE-TX "RX" pair |
-| C | 4 | 5 | Control, or + rail in joined mode |
-| V | 7 | 8 | Power. Polarity-blind |
+| A | 1 | 2 | One 10/100BASE-TX data pair |
+| B | 3 | 6 | The other 10/100BASE-TX data pair |
+| C | 7 | 5 | Split across the two remaining cable pairs |
+| V | 4 | 8 | Power. Split across the two remaining cable pairs |
 
-- This mapping matches passive PoE "mode B" (+ on 4,5 and - on 7,8), so joined mode (C as the + rail and V as the - rail) works with that adapter. Joined mode needs a solder jumper or strap on the node to change how the bridge is wired.
+- The cable pairs are 1/2, 3/6, 4/5 and 7/8. C and V do not each occupy a twisted cable pair. This map is not suitable for 1000BASE-T, which uses all four physical pairs. The 10/100 transmit/receive labels depend on which end is being described.
+- Passive PoE mode B puts the positive rail on 4 and 5 and the negative rail on 7 and 8: V+ and C- see the positive rail, while V- and C+ see the negative rail. C is not available for control in this case. Do not apply the joined C+V mode of `PWR-7` to this profile: tying C+ to C- would short the rails.
 - Passive PoE using pins 1,2 and 3,6 ("mode A") is not covered. It reads as high voltage on A and B and is treated as foreign.
-- 1000BASE-T uses all four pairs. A `br8dilan` link that also carries power is 10/100 only.
 - A crossover cable swaps A and B. Avoid it, or let the nodes detect and swap.
-- Any category of cable works (CAT5, 5e, 6, 7). Use a pair per slot.
+- Use a suitable Ethernet cable and check the intended signal, power and protection ratings. This profile is incompatible with the earlier RJ45 assignment.
 
 ### 6.2 USB-A and USB-B (`br8dobac`, USB-A/USB-B connector variants)
 
 | Pair | + | - |
 |---|---|---|
-| A | D+ | D- |
+| C | D+ | D- |
 | V | VBUS | GND |
 
-- This is a 2-pair profile. B and C are not available.
+- This is a 2-pair profile. A and B are not available. It is incompatible with the earlier A/V USB profile.
 - A br8d port on a USB-A or B connector is **not** a USB port unless the node implements USB. A real USB host will put 5V on VBUS and 3.3V levels on D+/D-, and a br8d node must treat that as foreign.
 
 ### 6.3 USB-C (`br8dobac`, USB-C connector variant)
@@ -308,12 +313,13 @@ All profiles assume a **straight-through** cable (pin n to pin n). Crossover cab
 | Pair | Mapping |
 |---|---|
 | V | VBUS / GND |
-| A | D+ / D- |
-| B, C | **[OPEN]** The SuperSpeed pairs (full-featured cables only) and/or the SBU pins |
+| C | D+ / D- |
+| A, B | **[OPEN]** The SuperSpeed pairs (full-featured cables only) and/or the SBU pins |
 
-- Start with the 2-pair profile (A and V), which works on cheap USB 2.0-only USB-C cables.
-- **Flip ambiguity.** USB-C is reversible. A and V are orientation-invariant (they are wired both sides). Any pair on the SuperSpeed lanes can end up in a different slot or crossed when the plug is flipped. The profile for B and C must say how the node detects this. **[OPEN]**
+- Start with the 2-pair profile (C and V), which works on cheap USB 2.0-only USB-C cables. It is incompatible with the earlier A/V USB profile.
+- **Flip ambiguity.** USB-C is reversible. C and V are orientation-invariant (they are wired both sides). Any pair on the SuperSpeed lanes can end up in a different slot or crossed when the plug is flipped. The profile for A and B must say how the node detects this. **[OPEN]**
 - **CC.** A USB-C source puts no voltage on VBUS until it sees Rd on a CC pin, so a br8d node does not get power from a USB-C host unless it opts in with an Rd. That is a decision about USB behaviour, and it is outside br8d. A br8d provider on a USB-C connector MUST NOT drive VBUS until it recognises a signature (`PWR-4`), and SHOULD leave CC unconnected.
+- The catalogue's passive USB-C maps do not implement CC attachment detection or power negotiation. A fixed connection to only one set of SuperSpeed contacts does not cover both plug orientations; orientation-aware switching and signal integrity require a separate design. A contact map alone is not a verified USB interface.
 - SBU pins are fragile. Don't expose them to 60V without a gate.
 
 ### 6.4 Four-pole 3.5mm (`br8dopatch` or br8doaux`) **[PROVISIONAL]**
@@ -334,13 +340,13 @@ All profiles assume a **straight-through** cable (pin n to pin n). Crossover cab
 
 | Pair | + | - |
 |---|---|---|
-| A | 1 | 2 |
-| B | 3 | 4 |
-| C | 5 | 6 |
-| V | 7 | 8 |
+| V | 2 | 1 |
+| C | 4 | 3 |
+| B | 6 | 5 |
+| A | 8 | 7 |
 
 - Use a **shrouded, keyed** 2.54mm header with IDC ribbon (wire n goes to pin n), so each pair is two adjacent wires.
-- A plug rotated 180° maps pin n to pin 9-n, which puts V in the A slot and A in the V slot, and flips every pair's polarity. The key prevents this. If it still happens, the electrical rules cover it (`ENV-3`, `MCU-8`).
+- A plug rotated 180° maps pin n to pin 9-n, which puts V in the A slot and A in the V slot, and flips every pair's polarity. The key prevents this. If it still happens, the electrical rules cover it (`ENV-3`, `MCU-8`). This pinout is incompatible with the earlier A-first header profile.
 
 ### 6.6 Twin flex (`br8doflex`)
 
@@ -387,10 +393,10 @@ Before calling a design level 1 or above, test it. **Use a current-limited bench
 1. Signature value and probe method (15kΩ and the 1V-through-15kΩ probe are candidates).
 2. Wake-rail current: 2mA or 10mA (`PWR-8`).
 3. Four-pole 3.5mm: V assignment (ring 2 and sleeve is provisional), and a 3-pole profile.
-4. USB-C: the B and C pairs, flip handling, and the optional Rd for sinks.
+4. USB-C: the A and B pairs, flip handling, and the optional Rd for sinks.
 5. Hub-to-hub tie-break (`PWR-10`).
 6. Shield, chassis and ground rules, and isolation (`ENV-7`).
-7. Solder-jumper definition for joined C+V mode on RJ45.
+7. A safe, explicitly designed power interface for the RJ45 profile; the generic joined C+V mode does not apply to it.
 8. Whether to operate from AC (survive is required; operate is optional).
 9. All timings and thresholds marked **[PROVISIONAL]**.
 10. Qwiic pin map and electrical compatibility.

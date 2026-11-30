@@ -45,9 +45,9 @@ repeated in board names.
   A separate shield is not a pair and does not appear in this suffix.
 
 Every name keeps its family prefix, even when the connector name already says
-what it is. Examples are `br8d-i-xlr3f-br0-1u-A` (one female XLR-3),
+what it is. Examples are `br8d-i-xlr-xlr3f-br0-1u-CV` (one female XLR-3),
 `br8d-cat-rj45-br0-1u-ABCV` (one RJ45 socket), `br8d-i-rca-2rca-br0-2u-AB`
-and `br8d-o-usb-1usbC-br0-1u-AV`. Keep any distinction needed to tell designs
+and `br8d-o-usb-1usbC-br0-1u-CV`. Keep any distinction needed to tell designs
 apart: `1TRSA` and `1TRSB` have different MIDI wiring, and stereo `1trs` is not
 the same map as `1TRSbal`.
 

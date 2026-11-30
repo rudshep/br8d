@@ -8,6 +8,8 @@
 body { font-family: system-ui, sans-serif; line-height: 1.4; margin: 1.5rem auto; max-width: 64rem; padding: 0 1rem; }
 .muted { color: #666; }
 details { border: 1px solid #ccc; border-radius: 4px; margin: .4rem 0; padding: .4rem .6rem; }
+.module { border: 1px solid #ccc; border-radius: 4px; margin: .4rem 0; padding: .4rem .6rem; }
+.module details { border: 0; margin: 0; padding: 0; }
 summary { cursor: pointer; display: flex; gap: .8rem; align-items: center; }
 summary img, .noimg { width: 96px; height: 72px; object-fit: contain; flex: none; }
 .noimg { background: #eee; color: #666; font-size: .75rem; display: flex; align-items: center; justify-content: center; }
@@ -16,6 +18,10 @@ dt { font-weight: 600; }
 dd { margin: 0; }
 dd ul { margin: 0; padding-left: 1.2rem; }
 pre { margin: 0; white-space: pre-wrap; }
+.mapping-scroll { overflow-x: auto; margin: .6rem 0; }
+.mapping-table { border-collapse: collapse; width: 100%; text-align: left; }
+.mapping-table caption { font-weight: 600; text-align: left; margin-bottom: .3rem; }
+.mapping-table th, .mapping-table td { border: 1px solid #ccc; padding: .3rem .5rem; vertical-align: top; }
 </style>
 </head>
 <body>
@@ -52,6 +58,61 @@ function fields(obj, skip = []) {
   return dl;
 }
 
+function mappingTable(mapping) {
+  if (!mapping) return el('p', { class: 'muted', text: 'Pin mapping not yet specified; see notes.' });
+
+  const conductors = ['V-', 'V+', 'C-', 'C+', 'B-', 'B+', 'A-', 'A+'];
+  const directions = {
+    input: '<--', output: '-->', bidirectional: '<-->',
+    power_positive: '+--+', power_negative: '----', unknown: '[TBD]'
+  };
+  const table = el('table', { class: 'mapping-table' },
+    el('caption', { text: 'Pin mapping' }));
+  const body = el('tbody');
+  table.append(el('thead', {}, el('tr', {},
+    ...['br8d signal', 'br8d pin', 'Direction', 'Connector pin', 'Connector signal']
+      .map(text => el('th', { scope: 'col', text })))));
+
+  if (Array.isArray(mapping.connectors) && Array.isArray(mapping.nets)) {
+    const connectors = new Map(mapping.connectors.map(c => [c.id, c]));
+    if (connectors.size !== mapping.connectors.length ||
+        mapping.connectors.some(c => !c.id || !c.type) ||
+        mapping.nets.some(n => !n.name || (n.direction !== undefined && !Object.hasOwn(directions, n.direction)) ||
+          !Array.isArray(n.contacts) || !n.contacts.length ||
+          n.contacts.some(c => !connectors.has(c.connector) || !c.pin))) {
+      return el('p', { text: 'Invalid pin mapping: check connector IDs, net names, directions and contacts.' });
+    }
+    const headerIds = mapping.connectors.filter(c => c.type === 'br8d 2x4 header').map(c => c.id);
+    const externalIds = mapping.connectors.filter(c => c.type !== 'br8d 2x4 header').map(c => c.id);
+    for (const net of mapping.nets) {
+      const headers = net.contacts.filter(c => headerIds.includes(c.connector));
+      const external = net.contacts.filter(c => connectors.get(c.connector).type !== 'br8d 2x4 header');
+      for (const header of headers.length ? headers : [null]) {
+        for (const contact of external.length ? external : [null]) {
+          const signal = header && /^[1-8]$/.test(header.pin) ? conductors[Number(header.pin) - 1] : net.name;
+          const headerPin = header ? (headerIds.length > 1 ? `${header.connector}: ${header.pin}` : header.pin) : '—';
+          const externalPin = contact ? (externalIds.length > 1 ? `${contact.connector}: ${contact.pin}` : contact.pin) : '—';
+          const cells = [signal, headerPin, directions[net.direction ?? 'unknown'], externalPin, contact ? (contact.name || '[TBD]') : '—'];
+          body.append(el('tr', {}, ...cells.map(text => el('td', { text }))));
+        }
+      }
+    }
+  } else if (typeof mapping === 'object' && !Array.isArray(mapping) &&
+             Object.entries(mapping).every(([pin, description]) => /^[1-8]$/.test(pin) && typeof description === 'string')) {
+    for (const [pin, description] of Object.entries(mapping)) {
+      const match = description.match(/^(.+?) pin (\S+) (.+)$/);
+      const cells = [conductors[Number(pin) - 1], pin, '[TBD]', match ? match[2] : '—', match ? `${match[1]} ${match[3]}` : description];
+      body.append(el('tr', {}, ...cells.map(text => el('td', { text }))));
+    }
+  } else {
+    return el('p', { text: 'Invalid pin mapping: unsupported format.' });
+  }
+  if (!body.children.length) return el('p', { class: 'muted', text: 'Pin mapping not yet specified; see notes.' });
+  table.append(body);
+  return el('div', {}, el('div', { class: 'mapping-scroll' }, table),
+    el('p', { class: 'muted', text: 'Direction is relative to br8d: <-- input, --> output, <--> bidirectional, +--+ positive power, ---- power return. Power symbols do not indicate flow direction.' }));
+}
+
 function moduleCard(m) {
   const link = folderLink(m.folder);
   const thumb = m.files && m.files.thumbnail
@@ -63,7 +124,9 @@ function moduleCard(m) {
       el('div', {}, el('a', { href: link, text: m.id })),
       el('div', { class: 'muted', text: `${m.size} · pairs ${m.pairs.join(' ') || '—'} · map ${m.map || '—'} · ${m.status}` }),
       el('div', { text: (m.notes && m.notes[0]) || '' })));
-  return el('details', {}, summary, fields(m, ['id']));
+  const details = el('details', {}, summary, fields(m, ['id', 'pin_mapping']),
+    m.pin_mapping ? null : mappingTable(m.pin_mapping));
+  return el('div', { class: 'module' }, details, m.pin_mapping ? mappingTable(m.pin_mapping) : null);
 }
 
 function familyBlock(f) {
@@ -71,9 +134,9 @@ function familyBlock(f) {
   return el('section', {},
     el('h4', {}, title, f.composite ? el('span', { class: 'muted', text: ' (composite)' }) : null),
     ...(f.notes || []).map(t => el('p', { text: t })),
+    ...f.modules.map(moduleCard),
     el('p', { class: 'muted', text: 'Spec' }),
-    fields(f.spec),
-    ...f.modules.map(moduleCard));
+    fields(f.spec));
 }
 
 fetch('br8d-catalogue.json')

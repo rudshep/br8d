@@ -1,6 +1,6 @@
 {
-  "_about": "Machine-readable form of hardware/br8d-catalogue.md. Each module lists its folder, size, occupied pairs and files. Fields with null or empty values are for the design and sourcing workflow to fill in.",
-  "source": "hardware/br8d-catalogue.md",
+  "_about": "Machine-readable br8d adapter catalogue. Each module lists its folder, size, occupied pairs and files. Fields with null or empty values are for the design and sourcing workflow to fill in.",
+  "source": "br8d-architecture.md",
   "title": "br8d adapter module catalogue",
   "notes": [
     "Find your connector: container (heading 1), application (heading 2), family (heading 3), then the module (heading 4). Module names link to their proposed folders. The maps are proposals; nothing here is built yet. The size token (`1u` or `2u`) gives the board width in 1U units."
@@ -951,15 +951,17 @@
               "folder": "hardware/br8d-i-xlr",
               "composite": false,
               "notes": [
-                "Map: pin 2 (hot) on + and pin 3 (cold) on -; pin 1 is shield.",
+                "Preferred map: C- header pin 3 to XLR pin 3 (cold), C+ header pin 4 to XLR pin 2 (hot), and V- header pin 1 to XLR pin 1 (shield). A/V and B/V alternatives use the same shield connection.",
                 "Audio XLR and DMX XLR swap pins 2 and 3 on A, so their boards are not interchangeable. Check the device before plugging in.",
-                "Phantom power puts +48 V on both signal pins relative to pin 1. Ribbon mics and some older line gear don't like it, so switch phantom off unless the mic needs it."
+                "The proposed audio directions follow the common convention: female is input and male is output. A passive breakout itself does not enforce direction.",
+                "XLR pin 1 is directly connected to V-, not to a separate shield conductor. Sharing shield and power return can create ground loops; V- is not ground when the supply is AC.",
+                "Phantom power puts +48 V on both signal pins relative to pin 1 and V-. The passive breakout provides no phantom-power circuitry or protection. Ribbon mics and some older line gear don't like phantom power, so switch it off unless the mic needs it."
               ],
               "spec": {
                 "status": "proposed",
                 "connector": {
                   "description": "XLR 3-pin (female or male per module)",
-                  "lcsc_part": "C368458",
+                  "lcsc_part": null,
                   "easyeda_symbol": null,
                   "easyeda_footprint": null
                 },
@@ -970,25 +972,82 @@
                     "mpn": "NCJ6FA-H",
                     "manufacturer": "Neutrik",
                     "package": "Through Hole",
-                    "description": "Combo Through Hole Audio Connectors"
+                    "description": "Combo Through Hole Audio Connectors",
+                    "note": "Unverified female XLR/TRS combo candidate, not a male XLR part. Check XLR contacts, unused jack contacts and fit; this is not yet a selected part."
                   }
                 ],
                 "design_notes": []
               },
               "modules": [
                 {
-                  "id": "br8d-i-xlr-xlr3f-br0-1u-A",
+                  "id": "br8d-i-xlr-xlr3f-br0-1u-CV",
                   "family": "br8d-i-xlr",
-                  "folder": "hardware/br8d-i-xlr/xlr3f-br0-1u-A",
+                  "folder": "hardware/br8d-i-xlr/xlr3f-br0-1u-CV",
+                  "layout": "xlr3f",
+                  "map": null,
+                  "function": "br0",
+                  "size": "1u",
+                  "pairs": ["C", "V"],
+                  "status": "proposed",
+                  "lcsc_parts": [],
+                  "generic_parts": [{"description": "3-pin female XLR audio receptacle, PCB or panel mount; pin 1 shield, pin 2 hot, pin 3 cold. Check board fit and mounting."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "female XLR-3 receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "1", "name": "Shield"}]},
+                      {"name": "C-", "direction": "input", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "3", "name": "Cold (-)"}]},
+                      {"name": "C+", "direction": "input", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "2", "name": "Hot (+)"}]}
+                    ]
+                  },
+                  "files": {"step": null, "thumbnail": null, "render": null, "reusable_block": null},
+                  "notes": ["Preferred female XLR-3 mapping: C for audio and V- for shield. V+ is not connected."]
+                },
+                {
+                  "id": "br8d-i-xlr-xlr3m-br0-1u-CV",
+                  "family": "br8d-i-xlr",
+                  "folder": "hardware/br8d-i-xlr/xlr3m-br0-1u-CV",
+                  "layout": "xlr3m",
+                  "map": null,
+                  "function": "br0",
+                  "size": "1u",
+                  "pairs": ["C", "V"],
+                  "status": "proposed",
+                  "lcsc_parts": [],
+                  "generic_parts": [{"description": "3-pin male XLR audio receptacle, PCB or panel mount; pin 1 shield, pin 2 hot, pin 3 cold. Check board fit and mounting."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "male XLR-3 receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "1", "name": "Shield"}]},
+                      {"name": "C-", "direction": "output", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "3", "name": "Cold (-)"}]},
+                      {"name": "C+", "direction": "output", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "2", "name": "Hot (+)"}]}
+                    ]
+                  },
+                  "files": {"step": null, "thumbnail": null, "render": null, "reusable_block": null},
+                  "notes": ["Preferred male XLR-3 mapping: C for audio and V- for shield. V+ is not connected."]
+                },
+                {
+                  "id": "br8d-i-xlr-xlr3f-br0-1u-AV",
+                  "family": "br8d-i-xlr",
+                  "folder": "hardware/br8d-i-xlr/xlr3f-br0-1u-AV",
                   "layout": "xlr3f",
                   "map": null,
                   "function": "br0",
                   "size": "1u",
                   "pairs": [
-                    "A"
+                    "A",
+                    "V"
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "3-pin female XLR audio receptacle, PCB or panel mount; pin 1 shield, pin 2 hot, pin 3 cold. Check board fit and mounting."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "female XLR-3 receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "1", "name": "Shield"}]},
+                      {"name": "A-", "direction": "input", "contacts": [{"connector": "J1", "pin": "7"}, {"connector": "J2", "pin": "3", "name": "Cold (-)"}]},
+                      {"name": "A+", "direction": "input", "contacts": [{"connector": "J1", "pin": "8"}, {"connector": "J2", "pin": "2", "name": "Hot (+)"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -996,22 +1055,32 @@
                     "reusable_block": null
                   },
                   "notes": [
-                    "Female XLR-3 on A."
+                    "Alternative female XLR-3 mapping: A for audio and V- for shield. V+ is not connected."
                   ]
                 },
                 {
-                  "id": "br8d-i-xlr-xlr3f-br0-1u-B",
+                  "id": "br8d-i-xlr-xlr3f-br0-1u-BV",
                   "family": "br8d-i-xlr",
-                  "folder": "hardware/br8d-i-xlr/xlr3f-br0-1u-B",
+                  "folder": "hardware/br8d-i-xlr/xlr3f-br0-1u-BV",
                   "layout": "xlr3f",
                   "map": null,
                   "function": "br0",
                   "size": "1u",
                   "pairs": [
-                    "B"
+                    "B",
+                    "V"
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "3-pin female XLR audio receptacle, PCB or panel mount; pin 1 shield, pin 2 hot, pin 3 cold. Check board fit and mounting."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "female XLR-3 receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "1", "name": "Shield"}]},
+                      {"name": "B-", "direction": "input", "contacts": [{"connector": "J1", "pin": "5"}, {"connector": "J2", "pin": "3", "name": "Cold (-)"}]},
+                      {"name": "B+", "direction": "input", "contacts": [{"connector": "J1", "pin": "6"}, {"connector": "J2", "pin": "2", "name": "Hot (+)"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -1019,22 +1088,32 @@
                     "reusable_block": null
                   },
                   "notes": [
-                    "Female XLR-3 on B."
+                    "Alternative female XLR-3 mapping: B for audio and V- for shield. V+ is not connected."
                   ]
                 },
                 {
-                  "id": "br8d-i-xlr-xlr3m-br0-1u-A",
+                  "id": "br8d-i-xlr-xlr3m-br0-1u-AV",
                   "family": "br8d-i-xlr",
-                  "folder": "hardware/br8d-i-xlr/xlr3m-br0-1u-A",
+                  "folder": "hardware/br8d-i-xlr/xlr3m-br0-1u-AV",
                   "layout": "xlr3m",
                   "map": null,
                   "function": "br0",
                   "size": "1u",
                   "pairs": [
-                    "A"
+                    "A",
+                    "V"
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "3-pin male XLR audio receptacle, PCB or panel mount; pin 1 shield, pin 2 hot, pin 3 cold. Check board fit and mounting."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "male XLR-3 receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "1", "name": "Shield"}]},
+                      {"name": "A-", "direction": "output", "contacts": [{"connector": "J1", "pin": "7"}, {"connector": "J2", "pin": "3", "name": "Cold (-)"}]},
+                      {"name": "A+", "direction": "output", "contacts": [{"connector": "J1", "pin": "8"}, {"connector": "J2", "pin": "2", "name": "Hot (+)"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -1042,22 +1121,32 @@
                     "reusable_block": null
                   },
                   "notes": [
-                    "Male XLR-3 on A."
+                    "Alternative male XLR-3 mapping: A for audio and V- for shield. V+ is not connected."
                   ]
                 },
                 {
-                  "id": "br8d-i-xlr-xlr3m-br0-1u-B",
+                  "id": "br8d-i-xlr-xlr3m-br0-1u-BV",
                   "family": "br8d-i-xlr",
-                  "folder": "hardware/br8d-i-xlr/xlr3m-br0-1u-B",
+                  "folder": "hardware/br8d-i-xlr/xlr3m-br0-1u-BV",
                   "layout": "xlr3m",
                   "map": null,
                   "function": "br0",
                   "size": "1u",
                   "pairs": [
-                    "B"
+                    "B",
+                    "V"
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "3-pin male XLR audio receptacle, PCB or panel mount; pin 1 shield, pin 2 hot, pin 3 cold. Check board fit and mounting."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "male XLR-3 receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "1", "name": "Shield"}]},
+                      {"name": "B-", "direction": "output", "contacts": [{"connector": "J1", "pin": "5"}, {"connector": "J2", "pin": "3", "name": "Cold (-)"}]},
+                      {"name": "B+", "direction": "output", "contacts": [{"connector": "J1", "pin": "6"}, {"connector": "J2", "pin": "2", "name": "Hot (+)"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -1065,7 +1154,7 @@
                     "reusable_block": null
                   },
                   "notes": [
-                    "Male XLR-3 on B."
+                    "Alternative male XLR-3 mapping: B for audio and V- for shield. V+ is not connected."
                   ]
                 }
               ]
@@ -2238,9 +2327,14 @@
               "notes": [
                 "A br8d port is only USB if the endpoint speaks USB. Real hosts and chargers are foreign sources.",
                 "Profile names from the connection guide map to these boards: `br8d-o-A` / `-A-3`, `-B` / `-B-3`, `-B-mini`, `-B-micro`, `-C` / `-C-4`.",
-                "USB 2.0 A and B: A: pin 3 D+ / pin 2 D-; V: pin 1 VBUS / pin 4 GND; shield: shell.",
-                "USB-C: A: A6/B6 D+ / A7/B7 D-; V: A4, A9, B4, B9 VBUS / A1, A12, B1, B12 GND; shield: shell.",
-                "Mini/micro ID and USB 3.x pin 7 GND_DRAIN are not mapped."
+                "USB 2.0 A and B: C: pin 3 D+ / pin 2 D-; V: pin 1 VBUS / pin 4 GND; shield: shell.",
+                "USB mini-B and micro-B: C: pin 3 D+ / pin 2 D-; V: pin 1 VBUS / pin 5 GND; shield: shell.",
+                "USB-C: C: A6/B6 D+ / A7/B7 D-; V: A4, A9, B4, B9 VBUS / A1, A12, B1, B12 GND; shield: shell.",
+                "This C/V USB mapping is incompatible with the earlier A/V profile; verify existing boards and cables before connecting.",
+                "Mini/micro ID and USB 3.x pin 7 GND_DRAIN are not mapped. Connector shell bonding is undecided.",
+                "The connector descriptions are generic sourcing candidates, not verified LCSC stock or validated footprints.",
+                "USB 3.x directions assume a standard host-facing Type-A or device-facing Type-B port. These are passive contact maps, not verified USB signal-integrity designs; the missing drain path, connector, header and routing must be assessed before use.",
+                "USB-C CC contacts are unmapped. Without a suitable CC implementation, USB-C attachment, orientation and power negotiation are not established; these maps alone do not provide a working USB-C port."
               ],
               "spec": {
                 "status": "proposed",
@@ -2256,19 +2350,36 @@
               },
               "modules": [
                 {
-                  "id": "br8d-o-usb-1usbA-br0-1u-AV",
+                  "id": "br8d-o-usb-1usbA-br0-1u-CV",
                   "family": "br8d-o-usb",
-                  "folder": "hardware/br8d-o-usb/1usbA-br0-1u-AV",
+                  "folder": "hardware/br8d-o-usb/1usbA-br0-1u-CV",
                   "layout": "1usbA",
                   "map": null,
                   "function": "br0",
                   "size": "1u",
                   "pairs": [
-                    "A",
+                    "C",
                     "V"
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [
+                    {
+                      "description": "USB 2.0 Type-A female PCB receptacle, four signal contacts; select mounting orientation and footprint to suit the board."
+                    }
+                  ],
+                  "pin_mapping": {
+                    "connectors": [
+                      {"id": "J1", "type": "br8d 2x4 header"},
+                      {"id": "J2", "type": "USB-A 2.0 receptacle"}
+                    ],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "4", "name": "GND"}]},
+                      {"name": "V+", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "1", "name": "VBUS"}]},
+                      {"name": "C-", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "2", "name": "D-"}]},
+                      {"name": "C+", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "3", "name": "D+"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -2295,6 +2406,20 @@
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "USB 3.x Standard-A female 9-contact PCB receptacle; select mounting orientation and verify footprint, shield and 1U fit."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "USB 3.x Standard-A receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "4", "name": "GND"}]},
+                      {"name": "V+", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "1", "name": "VBUS"}]},
+                      {"name": "C-", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "2", "name": "D-"}]},
+                      {"name": "C+", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "3", "name": "D+"}]},
+                      {"name": "B-", "direction": "output", "contacts": [{"connector": "J1", "pin": "5"}, {"connector": "J2", "pin": "8", "name": "SSTX-"}]},
+                      {"name": "B+", "direction": "output", "contacts": [{"connector": "J1", "pin": "6"}, {"connector": "J2", "pin": "9", "name": "SSTX+"}]},
+                      {"name": "A-", "direction": "input", "contacts": [{"connector": "J1", "pin": "7"}, {"connector": "J2", "pin": "5", "name": "SSRX-"}]},
+                      {"name": "A+", "direction": "input", "contacts": [{"connector": "J1", "pin": "8"}, {"connector": "J2", "pin": "6", "name": "SSRX+"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -2302,23 +2427,33 @@
                     "reusable_block": null
                   },
                   "notes": [
-                    "USB-A 3.x receptacle. B: pin 9 SSTX+ / pin 8 SSTX-; C: pin 6 SSRX+ / pin 5 SSRX-."
+                    "USB-A 3.x receptacle. B: pin 9 SSTX+ / pin 8 SSTX-; A: pin 6 SSRX+ / pin 5 SSRX-."
                   ]
                 },
                 {
-                  "id": "br8d-o-usb-1usbB-br0-1u-AV",
+                  "id": "br8d-o-usb-1usbB-br0-1u-CV",
                   "family": "br8d-o-usb",
-                  "folder": "hardware/br8d-o-usb/1usbB-br0-1u-AV",
+                  "folder": "hardware/br8d-o-usb/1usbB-br0-1u-CV",
                   "layout": "1usbB",
                   "map": null,
                   "function": "br0",
                   "size": "1u",
                   "pairs": [
-                    "A",
+                    "C",
                     "V"
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "USB 2.0 Standard-B female 4-contact PCB receptacle, square; select mounting orientation and verify footprint and 1U fit."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "USB 2.0 Standard-B receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "4", "name": "GND"}]},
+                      {"name": "V+", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "1", "name": "VBUS"}]},
+                      {"name": "C-", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "2", "name": "D-"}]},
+                      {"name": "C+", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "3", "name": "D+"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -2345,6 +2480,20 @@
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "USB 3.x Standard-B female 9-contact PCB receptacle; select mounting orientation and verify footprint, shield and 1U fit."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "USB 3.x Standard-B receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "4", "name": "GND"}]},
+                      {"name": "V+", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "1", "name": "VBUS"}]},
+                      {"name": "C-", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "2", "name": "D-"}]},
+                      {"name": "C+", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "3", "name": "D+"}]},
+                      {"name": "B-", "direction": "input", "contacts": [{"connector": "J1", "pin": "5"}, {"connector": "J2", "pin": "8", "name": "SSRX-"}]},
+                      {"name": "B+", "direction": "input", "contacts": [{"connector": "J1", "pin": "6"}, {"connector": "J2", "pin": "9", "name": "SSRX+"}]},
+                      {"name": "A-", "direction": "output", "contacts": [{"connector": "J1", "pin": "7"}, {"connector": "J2", "pin": "5", "name": "SSTX-"}]},
+                      {"name": "A+", "direction": "output", "contacts": [{"connector": "J1", "pin": "8"}, {"connector": "J2", "pin": "6", "name": "SSTX+"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -2352,23 +2501,33 @@
                     "reusable_block": null
                   },
                   "notes": [
-                    "USB-B 3.x receptacle. B: pin 9 SSRX+ / pin 8 SSRX-; C: pin 6 SSTX+ / pin 5 SSTX-. B is host-to-device and C device-to-host."
+                    "USB-B 3.x receptacle. B: pin 9 SSRX+ / pin 8 SSRX-; A: pin 6 SSTX+ / pin 5 SSTX-. B is host-to-device and A device-to-host."
                   ]
                 },
                 {
-                  "id": "br8d-o-usb-1usbBmini-br0-1u-AV",
+                  "id": "br8d-o-usb-1usbBmini-br0-1u-CV",
                   "family": "br8d-o-usb",
-                  "folder": "hardware/br8d-o-usb/1usbBmini-br0-1u-AV",
+                  "folder": "hardware/br8d-o-usb/1usbBmini-br0-1u-CV",
                   "layout": "1usbBmini",
                   "map": null,
                   "function": "br0",
                   "size": "1u",
                   "pairs": [
-                    "A",
+                    "C",
                     "V"
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "USB 2.0 Mini-B female 5-contact PCB receptacle; select mounting orientation and verify footprint and 1U fit."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "USB 2.0 Mini-B receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "5", "name": "GND"}]},
+                      {"name": "V+", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "1", "name": "VBUS"}]},
+                      {"name": "C-", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "2", "name": "D-"}]},
+                      {"name": "C+", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "3", "name": "D+"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -2380,19 +2539,29 @@
                   ]
                 },
                 {
-                  "id": "br8d-o-usb-1usbBmicro-br0-1u-AV",
+                  "id": "br8d-o-usb-1usbBmicro-br0-1u-CV",
                   "family": "br8d-o-usb",
-                  "folder": "hardware/br8d-o-usb/1usbBmicro-br0-1u-AV",
+                  "folder": "hardware/br8d-o-usb/1usbBmicro-br0-1u-CV",
                   "layout": "1usbBmicro",
                   "map": null,
                   "function": "br0",
                   "size": "1u",
                   "pairs": [
-                    "A",
+                    "C",
                     "V"
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "USB 2.0 Micro-B female 5-contact PCB receptacle; select mounting orientation and verify footprint and 1U fit."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "USB 2.0 Micro-B receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "5", "name": "GND"}]},
+                      {"name": "V+", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "1", "name": "VBUS"}]},
+                      {"name": "C-", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "2", "name": "D-"}]},
+                      {"name": "C+", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "3", "name": "D+"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -2404,19 +2573,29 @@
                   ]
                 },
                 {
-                  "id": "br8d-o-usb-1usbC-br0-1u-AV",
+                  "id": "br8d-o-usb-1usbC-br0-1u-CV",
                   "family": "br8d-o-usb",
-                  "folder": "hardware/br8d-o-usb/1usbC-br0-1u-AV",
+                  "folder": "hardware/br8d-o-usb/1usbC-br0-1u-CV",
                   "layout": "1usbC",
                   "map": null,
                   "function": "br0",
                   "size": "1u",
                   "pairs": [
-                    "A",
+                    "C",
                     "V"
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "USB Type-C female USB 2.0 PCB receptacle with both mirrored D+/D- contacts and VBUS/GND contacts; verify actual pinout, footprint and 1U fit."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "USB-C USB 2.0 receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "A1", "name": "GND"}, {"connector": "J2", "pin": "A12", "name": "GND"}, {"connector": "J2", "pin": "B1", "name": "GND"}, {"connector": "J2", "pin": "B12", "name": "GND"}]},
+                      {"name": "V+", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "A4", "name": "VBUS"}, {"connector": "J2", "pin": "A9", "name": "VBUS"}, {"connector": "J2", "pin": "B4", "name": "VBUS"}, {"connector": "J2", "pin": "B9", "name": "VBUS"}]},
+                      {"name": "C-", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "A7", "name": "D-"}, {"connector": "J2", "pin": "B7", "name": "D-"}]},
+                      {"name": "C+", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "A6", "name": "D+"}, {"connector": "J2", "pin": "B6", "name": "D+"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -2443,6 +2622,20 @@
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "Full-featured 24-contact USB Type-C female PCB receptacle with SuperSpeed contacts; verify actual pinout, footprint and 1U fit."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "full-featured USB-C receptacle"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "A1", "name": "GND"}, {"connector": "J2", "pin": "A12", "name": "GND"}, {"connector": "J2", "pin": "B1", "name": "GND"}, {"connector": "J2", "pin": "B12", "name": "GND"}]},
+                      {"name": "V+", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "A4", "name": "VBUS"}, {"connector": "J2", "pin": "A9", "name": "VBUS"}, {"connector": "J2", "pin": "B4", "name": "VBUS"}, {"connector": "J2", "pin": "B9", "name": "VBUS"}]},
+                      {"name": "C-", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "A7", "name": "D-"}, {"connector": "J2", "pin": "B7", "name": "D-"}]},
+                      {"name": "C+", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "A6", "name": "D+"}, {"connector": "J2", "pin": "B6", "name": "D+"}]},
+                      {"name": "B-", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "5"}, {"connector": "J2", "pin": "A3", "name": "TX1-"}]},
+                      {"name": "B+", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "6"}, {"connector": "J2", "pin": "A2", "name": "TX1+"}]},
+                      {"name": "A-", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "7"}, {"connector": "J2", "pin": "B10", "name": "RX1-"}]},
+                      {"name": "A+", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "8"}, {"connector": "J2", "pin": "B11", "name": "RX1+"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -2450,8 +2643,8 @@
                     "reusable_block": null
                   },
                   "notes": [
-                    "USB-C receptacle, full-featured cable, four-pair profile. B: A2 TX1+ / A3 TX1-; C: B11 RX1+ / B10 RX1-.",
-                    "Open: the B/C SuperSpeed lanes swap when the plug is flipped. SBU is unmapped."
+                    "USB-C receptacle, full-featured cable, four-pair profile. B: A2 TX1+ / A3 TX1-; A: B11 RX1+ / B10 RX1-.",
+                    "Open: a flipped plug uses different SuperSpeed receptacle contacts; this fixed wiring does not cover both orientations. CC-based orientation detection and a suitable high-speed mux or alternative design are not implemented. SBU and the other SuperSpeed contacts are unmapped."
                   ]
                 }
               ]
@@ -2481,9 +2674,11 @@
               "composite": false,
               "notes": [
                 "Profiles: `br8d-o-cat` connector, `br8d-i-lan` interface.",
-                "Map: A: pin 1 / pin 2; B: pin 3 / pin 6; C: pin 4 / pin 5; V: pin 7 / pin 8. Shield: socket shell, if present.",
+                "Map: A: pin 1 / pin 2; B: pin 3 / pin 6; C: pin 7 / pin 5; V: pin 4 / pin 8. Shield: socket shell, if present.",
                 "Straight-through cable in T568B at both ends. A crossover swaps A and B.",
-                "Passive PoE mode B uses C and V as joined power rails, so they are not four independent pairs."
+                "10/100 TX and RX names are relative to the Ethernet port: an MDI port transmits on 1/2 and receives on 3/6; an MDI-X port does the opposite.",
+                "C and V each span two cable pairs (4/5 and 7/8); this map does not support 1000BASE-T.",
+                "Passive PoE mode B puts V+ and C- on the positive rail, and V- and C+ on the negative rail. Do not tie C+ to C-: that would short the rails. A suitable power interface is not yet designed."
               ],
               "spec": {
                 "status": "proposed",
@@ -2522,6 +2717,22 @@
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "pin_mapping": {
+                    "connectors": [
+                      {"id": "J1", "type": "br8d 2x4 header"},
+                      {"id": "J2", "type": "RJ45 8P8C receptacle"}
+                    ],
+                    "nets": [
+                      {"name": "V-", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "8", "name": "Ethernet D- / PoE mode B -"}]},
+                      {"name": "V+", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "4", "name": "Ethernet C+ / PoE mode B +"}]},
+                      {"name": "C-", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "5", "name": "Ethernet C- / PoE mode B +"}]},
+                      {"name": "C+", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "7", "name": "Ethernet D+ / PoE mode B -"}]},
+                      {"name": "B-", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "5"}, {"connector": "J2", "pin": "6", "name": "RX- (MDI) / TX- (MDI-X)"}]},
+                      {"name": "B+", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "6"}, {"connector": "J2", "pin": "3", "name": "RX+ (MDI) / TX+ (MDI-X)"}]},
+                      {"name": "A-", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "7"}, {"connector": "J2", "pin": "2", "name": "TX- (MDI) / RX- (MDI-X)"}]},
+                      {"name": "A+", "direction": "unknown", "contacts": [{"connector": "J1", "pin": "8"}, {"connector": "J2", "pin": "1", "name": "TX+ (MDI) / RX+ (MDI-X)"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -2529,7 +2740,73 @@
                     "reusable_block": null
                   },
                   "notes": [
-                    "One RJ45 socket."
+                    "One RJ45 socket. Generic 10/100 breakout; select a derivative for fixed port role and passive PoE mode B."
+                  ]
+                },
+                {
+                  "id": "br8d-cat-rj45-mdi-poeb-br0-1u-ABCV",
+                  "family": "br8d-cat-rj45",
+                  "folder": "hardware/br8d-cat-rj45/mdi-poeb-br0-1u-ABCV",
+                  "layout": null,
+                  "map": "mdi-poeb",
+                  "function": "br0",
+                  "size": "1u",
+                  "pairs": ["A", "B", "C", "V"],
+                  "status": "proposed",
+                  "lcsc_parts": [],
+                  "pin_mapping": {
+                    "connectors": [
+                      {"id": "J1", "type": "br8d 2x4 header"},
+                      {"id": "J2", "type": "RJ45 8P8C receptacle"}
+                    ],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "8", "name": "PoE mode B -"}]},
+                      {"name": "V+", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "4", "name": "PoE mode B +"}]},
+                      {"name": "C-", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "5", "name": "PoE mode B +"}]},
+                      {"name": "C+", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "7", "name": "PoE mode B -"}]},
+                      {"name": "B-", "direction": "input", "contacts": [{"connector": "J1", "pin": "5"}, {"connector": "J2", "pin": "6", "name": "RX- (MDI)"}]},
+                      {"name": "B+", "direction": "input", "contacts": [{"connector": "J1", "pin": "6"}, {"connector": "J2", "pin": "3", "name": "RX+ (MDI)"}]},
+                      {"name": "A-", "direction": "output", "contacts": [{"connector": "J1", "pin": "7"}, {"connector": "J2", "pin": "2", "name": "TX- (MDI)"}]},
+                      {"name": "A+", "direction": "output", "contacts": [{"connector": "J1", "pin": "8"}, {"connector": "J2", "pin": "1", "name": "TX+ (MDI)"}]}
+                    ]
+                  },
+                  "files": {"step": null, "thumbnail": null, "render": null, "reusable_block": null},
+                  "notes": [
+                    "10/100 MDI port with passive PoE mode B. Same breakout wiring as the generic RJ45 module; the endpoint provides the role and any power interface.",
+                    "PoE mode B places the same rails on V+/C- and V-/C+ respectively. Do not short C+ to C-; no PoE power interface is designed."
+                  ]
+                },
+                {
+                  "id": "br8d-cat-rj45-mdix-poeb-br0-1u-ABCV",
+                  "family": "br8d-cat-rj45",
+                  "folder": "hardware/br8d-cat-rj45/mdix-poeb-br0-1u-ABCV",
+                  "layout": null,
+                  "map": "mdix-poeb",
+                  "function": "br0",
+                  "size": "1u",
+                  "pairs": ["A", "B", "C", "V"],
+                  "status": "proposed",
+                  "lcsc_parts": [],
+                  "pin_mapping": {
+                    "connectors": [
+                      {"id": "J1", "type": "br8d 2x4 header"},
+                      {"id": "J2", "type": "RJ45 8P8C receptacle"}
+                    ],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "8", "name": "PoE mode B -"}]},
+                      {"name": "V+", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "4", "name": "PoE mode B +"}]},
+                      {"name": "C-", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "5", "name": "PoE mode B +"}]},
+                      {"name": "C+", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "7", "name": "PoE mode B -"}]},
+                      {"name": "B-", "direction": "output", "contacts": [{"connector": "J1", "pin": "5"}, {"connector": "J2", "pin": "6", "name": "TX- (MDI-X)"}]},
+                      {"name": "B+", "direction": "output", "contacts": [{"connector": "J1", "pin": "6"}, {"connector": "J2", "pin": "3", "name": "TX+ (MDI-X)"}]},
+                      {"name": "A-", "direction": "input", "contacts": [{"connector": "J1", "pin": "7"}, {"connector": "J2", "pin": "2", "name": "RX- (MDI-X)"}]},
+                      {"name": "A+", "direction": "input", "contacts": [{"connector": "J1", "pin": "8"}, {"connector": "J2", "pin": "1", "name": "RX+ (MDI-X)"}]}
+                    ]
+                  },
+                  "files": {"step": null, "thumbnail": null, "render": null, "reusable_block": null},
+                  "notes": [
+                    "10/100 MDI-X port with passive PoE mode B. Same breakout wiring as the generic RJ45 module; the endpoint provides the role and any power interface.",
+                    "PoE mode B places the same rails on V+/C- and V-/C+ respectively. Do not short C+ to C-; no PoE power interface is designed."
                   ]
                 }
               ]
@@ -2668,8 +2945,9 @@
               "folder": "hardware/br8d-i-com",
               "composite": false,
               "notes": [
-                "FTDI TTL-232R six-pin, host side: A: pin 4 TXD / pin 5 RXD; B: pin 6 RTS# / pin 2 CTS#; V: pin 3 VCC / pin 1 GND.",
-                "DE-9 RS-232, DTE (PC) side: A: pin 3 TXD / pin 2 RXD; B: pin 7 RTS / pin 8 CTS; C: pin 4 DTR / pin 6 DSR; V: - / pin 5 GND; shield: shell.",
+                "FTDI TTL-232R six-pin, host side: C: pin 4 TXD / pin 5 RXD; B: pin 6 RTS# / pin 2 CTS#; V: pin 3 VCC / pin 1 GND.",
+                "DE-9 RS-232, DTE (PC) side: C: pin 3 TXD / pin 2 RXD; B: pin 7 RTS / pin 8 CTS; A: pin 4 DTR / pin 6 DSR; V: - / pin 5 GND; shield: shell.",
+                "C+ carries transmit from the external DTE or FTDI cable towards the br8d header; C- carries receive in the opposite direction. DCE connections require a different map.",
                 "VCC is 3.3 V or 5 V, depending on the device. RS-232 swings about +/-5 to +/-15 V; a TTL or FTDI-level port will not work with it."
               ],
               "spec": {
@@ -2686,16 +2964,16 @@
               },
               "modules": [
                 {
-                  "id": "br8d-i-com-1ftdi6-br0-1u-ABV",
+                  "id": "br8d-i-com-1ftdi6-br0-1u-BCV",
                   "family": "br8d-i-com",
-                  "folder": "hardware/br8d-i-com/1ftdi6-br0-1u-ABV",
+                  "folder": "hardware/br8d-i-com/1ftdi6-br0-1u-BCV",
                   "layout": "1ftdi6",
                   "map": null,
                   "function": "br0",
                   "size": "1u",
                   "pairs": [
-                    "A",
                     "B",
+                    "C",
                     "V"
                   ],
                   "status": "proposed",
@@ -2749,8 +3027,10 @@
               "folder": "hardware/br8d-i-can",
               "composite": false,
               "notes": [
-                "DE-9 CAN, CiA 303-1: A: pin 7 CAN_H / pin 2 CAN_L; V: pin 9 CAN_V+ (optional) / pin 3 CAN_GND; shield: pin 5 CAN_SHLD.",
-                "CAN_V+ is nominally 7-13 V when supplied."
+                "DE-9 CAN, CiA 303-1: C: pin 7 CAN_H / pin 2 CAN_L; V: pin 9 CAN_V+ (optional) / pin 3 CAN_GND; shield: pin 5 CAN_SHLD.",
+                "CAN_V+ is nominally 7-13 V when supplied; check the peer's voltage and polarity before connecting. The V+ connection is optional and its isolation method is not yet designed.",
+                "CAN_SHLD pin 5 needs a separate shield path; shield bonding is undecided. The 2x4 header has no shield pin.",
+                "This C/V map is incompatible with the earlier A/V proposal."
               ],
               "spec": {
                 "status": "proposed",
@@ -2766,19 +3046,30 @@
               },
               "modules": [
                 {
-                  "id": "br8d-i-can-1de9m-br0-1u-AV",
+                  "id": "br8d-i-can-1de9m-br0-1u-CV",
                   "family": "br8d-i-can",
-                  "folder": "hardware/br8d-i-can/1de9m-br0-1u-AV",
+                  "folder": "hardware/br8d-i-can/1de9m-br0-1u-CV",
                   "layout": "1de9m",
                   "map": null,
                   "function": "br0",
                   "size": "1u",
                   "pairs": [
-                    "A",
+                    "C",
                     "V"
                   ],
                   "status": "proposed",
                   "lcsc_parts": [],
+                  "generic_parts": [{"description": "9-contact male DE-9 (D-sub) connector, PCB or panel mount, with numbered contacts 1-9; verify shell, mounting and 1U fit."}],
+                  "pin_mapping": {
+                    "connectors": [{"id": "J1", "type": "br8d 2x4 header"}, {"id": "J2", "type": "male DE-9 connector"}],
+                    "nets": [
+                      {"name": "V-", "direction": "power_negative", "contacts": [{"connector": "J1", "pin": "1"}, {"connector": "J2", "pin": "3", "name": "CAN_GND"}]},
+                      {"name": "V+", "direction": "power_positive", "contacts": [{"connector": "J1", "pin": "2"}, {"connector": "J2", "pin": "9", "name": "CAN_V+ (optional)"}]},
+                      {"name": "C-", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "3"}, {"connector": "J2", "pin": "2", "name": "CAN_L"}]},
+                      {"name": "C+", "direction": "bidirectional", "contacts": [{"connector": "J1", "pin": "4"}, {"connector": "J2", "pin": "7", "name": "CAN_H"}]},
+                      {"name": "Shield", "direction": "unknown", "contacts": [{"connector": "J2", "pin": "5", "name": "CAN_SHLD (separate path TBD)"}]}
+                    ]
+                  },
                   "files": {
                     "step": null,
                     "thumbnail": null,
@@ -2786,7 +3077,7 @@
                     "reusable_block": null
                   },
                   "notes": [
-                    "One male DE-9. Specify the optional V+ connection when designing."
+                    "One male DE-9. The mapped CAN_V+ connection is optional, not guaranteed; specify how it is connected or isolated when designing. No CAN transceiver, termination, protection or power regulation is included."
                   ]
                 }
               ]
@@ -3135,7 +3426,7 @@
               "folder": "hardware/br8d-o-flat",
               "composite": false,
               "notes": [
-                "2x4 keyed, shrouded IDC, 2.54 mm ribbon. Map: A: pin 1 / pin 2; B: pin 3 / pin 4; C: pin 5 / pin 6; V: pin 7 / pin 8. The red stripe marks pin 1.",
+                "2x4 keyed, shrouded IDC, 2.54 mm ribbon. Map: V: pin 2 / pin 1; C: pin 4 / pin 3; B: pin 6 / pin 5; A: pin 8 / pin 7. The red stripe marks pin 1.",
                 "`br8d-o-flat-8` in this catalogue is this profile. A board here is a header-to-header breakout or pass-through. Rotation maps pin n to pin 9-n."
               ],
               "spec": {
@@ -3385,9 +3676,13 @@
           "name": "Reading the maps",
           "notes": [
             "Each module name is a proposed folder, relative to this file. Unless noted, the board connects a keyed, shrouded 2x4 2.54 mm header to the named connector. Folders sit under their family folder, with the name after the family prefix.",
-            "Header pin:  1   2   3   4   5   6   7   8\nConductor:  A+  A-  B+  B-  C+  C-  V+  V-",
+            "Header pin:  1   2   3   4   5   6   7   8\nConductor:  V-  V+  C-  C+  B-  B+  A-  A+",
+            "This header pinout and the RJ45 mapping are incompatible with earlier catalogue and architecture versions. Existing boards and cables must be checked before connecting.",
+            "Structured pin_mapping entries list module-local connectors and nets. Each net names electrically connected contacts using a connector ID and a string pin identifier. External contacts include a common pin name where known, or [TBD] where unknown. A net can join multiple contacts; omitted contacts are not necessarily unconnected. Earlier pin_mapping entries may still use the header-pin-to-description format.",
+            "A single-contact shield entry records the connector contact only; the separate shield path and bonding remain undecided.",
+            "A net's direction is relative to br8d: input, output, bidirectional, power_positive, power_negative, or unknown. Input is from the external connector to br8d; output is from br8d to the connector. Power values indicate polarity, not power-flow direction. An absent direction is unknown, not an input.",
             "`A: X / Y` means A+ connects to X and A- to Y; B, C and V follow the same pattern. `-` means no external contact. Pin numbers are the connector's own contacts. Check the footprint and cable with a continuity test before use.",
-            "A repeated contact joins its header conductors, so stereo sleeves share a return. A **shield** listed in an entry is a separate contact, not a ninth signal pin. Coax shells used as the signal return are not separate shields.",
+            "A repeated contact joins its header conductors, so stereo sleeves share a return. A shield is normally a separate contact, not a ninth signal pin; the audio XLR variants instead connect it to V-. Coax shells used as the signal return are not separate shields.",
             "Names beginning `br8d-i-` are interfaces; `br8d-o-` names are connector or cable forms. The safety and electrical limits are in the [architecture](../br8d-architecture.md)."
           ],
           "families": []
@@ -3406,7 +3701,7 @@
             "Inheritance is a **design relationship**: a child is a different application name for a shared design, or a later specialization. A shared breakout must have the same connector, pin map and populated circuitry. A label or box can change the application name without changing the board.",
             "**AUX TS -> CV TS:** `br8d-i-cv` TS boards share the `br8d-i-aux` TS design at levels 0-2, and CV specialization starts at level 3. For example, `br8d-i-cv-1ts-br0-1u-A` uses the same board as `br8d-i-aux-1ts-br0-1u-A`.",
             "**AUX TRS -> CV TRS:** the four-TRS CV board has the same map as the balanced AUX board, so it can share it. The two-TRRS CV layout needs its own parent.",
-            "**Other overlaps:** mono RCA -> S/PDIF RCA; AUX TS -> S/PDIF TS; balanced XLR -> AES XLR. S/PDIF and AES need the right impedance and bandwidth, so check the part before reusing a board.",
+            "**Other overlaps:** mono RCA -> S/PDIF RCA; AUX TS -> S/PDIF TS. S/PDIF needs the right impedance and bandwidth, so check the part before reusing a board. Audio XLR now connects shield to V-, while the AES XLR shield path remains separate; they cannot share a board unless those maps are aligned.",
             "**Pin 2/3 swap:** audio XLR and DMX XLR swap pins 2 and 3 on A, so their boards are not interchangeable.",
             "Share a file only when the physical design matches, including the shield path."
           ],
